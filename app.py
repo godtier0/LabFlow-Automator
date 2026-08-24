@@ -10,6 +10,7 @@ from src.validator import DataValidator
 from src.arguments import CLIArguments
 from src.config import config
 from pathlib import Path
+import sys
 
 
 
@@ -131,7 +132,7 @@ def main():
 
         logger.info(message)
 
-        return
+        return 1
 
     files_processed = 0
 
@@ -515,5 +516,7 @@ def main():
 
     logger.info("Program finished.")
 
+    return 1 if files_failed else 0
+
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

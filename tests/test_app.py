@@ -50,8 +50,33 @@ def test_main_quiet_mode_suppresses_missing_input_message(
         ["labflow", str(missing_file), "--quiet"],
     )
 
-    main()
+    exit_code = main()
 
     captured = capsys.readouterr()
 
     assert captured.out == ""
+    assert exit_code == 1
+
+
+def test_main_returns_zero_after_successful_processing(
+    tmp_path, monkeypatch
+):
+    """A successful run should return a zero exit status."""
+
+    input_file = tmp_path / "plants.csv"
+    input_file.write_text("name,height\nRose,10\n")
+
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "labflow",
+            str(input_file),
+            "--output",
+            str(tmp_path / "output"),
+            "--report-dir",
+            str(tmp_path / "reports"),
+            "--quiet",
+        ],
+    )
+
+    assert main() == 0

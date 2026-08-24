@@ -357,13 +357,14 @@ def test_main_does_not_overwrite_existing_output(
         ]
     )
 
-    main()
+    exit_code = main()
 
     # --------------------------------------------------
     # 7. Existing file must remain unchanged
     # --------------------------------------------------
 
     assert output_file.read_text() == original_content
+    assert exit_code == 1
 
 
 
