@@ -17,3 +17,14 @@ def test_version(capsys, monkeypatch):
     captured = capsys.readouterr()
 
     assert captured.out.strip() == "LabFlow Automator 1.0.0"
+
+
+def test_fail_fast_option(monkeypatch):
+    monkeypatch.setattr(
+        "sys.argv",
+        ["labflow", "--fail-fast"]
+    )
+
+    args = CLIArguments().parse()
+
+    assert args.fail_fast is True

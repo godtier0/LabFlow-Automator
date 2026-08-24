@@ -85,6 +85,12 @@ class CLIArguments:
         )
 
         parser.add_argument(
+            "--fail-fast",
+            action="store_true",
+            help="Stop processing after the first file failure"
+        )
+
+        parser.add_argument(
             "--version",
             action="version",
             version="LabFlow Automator 1.0.0"

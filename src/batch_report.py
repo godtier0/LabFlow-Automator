@@ -24,7 +24,8 @@ class BatchReportGenerator:
         quality_issues,
         file_results,
         dry_run=False,
-        overwrite=False
+        overwrite=False,
+        fail_fast=False
     ):
 
         report_lines = []
@@ -81,6 +82,11 @@ class BatchReportGenerator:
         report_lines.append(
             f"Overwrite : "
             f"{'Enabled' if overwrite else 'Disabled'}"
+        )
+
+        report_lines.append(
+            f"Fail Fast : "
+            f"{'Enabled' if fail_fast else 'Disabled'}"
         )
 
         report_lines.append(

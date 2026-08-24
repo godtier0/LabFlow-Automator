@@ -356,8 +356,15 @@ def main():
                 print("\n" + "!" * 60)
                 print(f"FAILED: {input_file.name}")
                 print(f"Reason: {error}")
-                print("Continuing with next file...")
+                if args.fail_fast:
+                    print("Stopping because --fail-fast was used.")
+                else:
+                    print("Continuing with next file...")
                 print("!" * 60)
+
+            if args.fail_fast:
+                logger.info("Stopping after first failure (--fail-fast).")
+                break
 
 
     if not args.quiet:
@@ -494,7 +501,8 @@ def main():
         quality_issues=total_quality_issues,
         file_results=file_results,
         dry_run=args.dry_run,
-        overwrite=args.overwrite
+        overwrite=args.overwrite,
+        fail_fast=args.fail_fast
     )
 
     if not args.quiet:

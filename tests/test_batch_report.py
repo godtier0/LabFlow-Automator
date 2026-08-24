@@ -135,10 +135,12 @@ def test_generate_report_shows_run_configuration(tmp_path):
         file_results=[],
         dry_run=True,
         overwrite=True,
+        fail_fast=True,
     )
 
     assert "Dry Run   : Enabled" in report
     assert "Overwrite : Enabled" in report
+    assert "Fail Fast : Enabled" in report
 
 
 def test_generate_empty_batch_report(tmp_path):

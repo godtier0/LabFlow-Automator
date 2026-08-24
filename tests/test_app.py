@@ -80,3 +80,33 @@ def test_main_returns_zero_after_successful_processing(
     )
 
     assert main() == 0
+
+
+def test_main_fail_fast_stops_after_first_failure(
+    tmp_path, monkeypatch
+):
+    """Fail-fast mode should leave later files unprocessed."""
+
+    input_dir = tmp_path / "input"
+    input_dir.mkdir()
+    (input_dir / "a_bad.csv").write_text("name,height\n")
+    (input_dir / "b_good.csv").write_text("name,height\nFern,20\n")
+
+    output_dir = tmp_path / "output"
+
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "labflow",
+            str(input_dir),
+            "--output",
+            str(output_dir),
+            "--report-dir",
+            str(tmp_path / "reports"),
+            "--fail-fast",
+            "--quiet",
+        ],
+    )
+
+    assert main() == 1
+    assert not (output_dir / "cleaned_b_good.csv").exists()

@@ -76,6 +76,7 @@ python app.py path\to\csv-folder
 | `--report-dir DIRECTORY` | Directory for timestamped reports. Defaults to `reports`. |
 | `--dry-run` | Runs validation and cleaning without exporting cleaned CSV files. Reports are still generated. |
 | `--overwrite` | Allows an existing cleaned output file to be replaced. |
+| `--fail-fast` | Stops the run after the first file failure instead of continuing with the batch. |
 | `--verbose` | Displays dataset details before and after cleaning. |
 | `--quiet` | Suppresses detailed console output. |
 | `--no-duplicates` | Disables duplicate-row removal. |
