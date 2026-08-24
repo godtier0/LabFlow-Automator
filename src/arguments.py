@@ -84,4 +84,10 @@ class CLIArguments:
             help="Allow existing output files to be overwritten"
         )
 
+        parser.add_argument(
+            "--version",
+            action="version",
+            version="LabFlow Automator 1.0.0"
+        )
+
         return parser.parse_args()
