@@ -1,96 +1,51 @@
 # LabFlow Automator
 
-LabFlow Automator is a Python-based CSV data cleaning, validation, and reporting tool designed to automate common data-quality tasks.
+LabFlow Automator is a command-line Python tool for cleaning, validating, and reporting on CSV datasets. It processes either one CSV file or every CSV file in a directory, writes cleaned copies, and records per-file and batch-level processing results.
 
-It can process individual CSV files or entire directories, detect column data types, clean inconsistent values, validate data quality, export cleaned datasets, and generate processing reports.
+It is designed for repeatable data-quality workflows where a bad input file should be reported without stopping the rest of a batch.
 
-## Features
+## What it does
 
-* CSV file and batch-directory processing
-* Automatic data-type detection
-* Numeric conversion
-* Date conversion
-* Text cleaning
-* Whitespace trimming
-* Duplicate removal
-* Missing-value validation
-* Data-quality issue detection
-* Dry-run mode
-* Overwrite protection
-* Configurable cleaning options
-* Per-file processing reports
-* Batch processing reports
-* Logging
-* Command-line interface
-* Automated test suite
+- Loads a CSV file or a directory of CSV files
+- Validates datasets before cleaning, including empty datasets, duplicate or blank column names, and columns with more than 50% missing values
+- Removes duplicate rows
+- Trims whitespace from text values
+- Normalizes text values, email addresses, and URLs
+- Detects likely numeric and ISO-style date columns, then converts them when enabled
+- Records missing values and numeric conversion problems as data-quality issues
+- Exports cleaned files with a `cleaned_` filename prefix
+- Generates timestamped per-file reports and a batch processing report
+- Continues processing other files when one file fails
+- Logs run activity to `logs/Labflow.log`
 
-## Project Structure
+## Project structure
 
 ```text
 LabFlow-Automator/
-│
-├── app.py
-│
-├── src/
-│   ├── arguments.py
-│   ├── batch_report.py
-│   ├── cleaner.py
-│   ├── config.py
-│   ├── detector.py
-│   ├── exporter.py
-│   ├── inspector.py
-│   ├── loader.py
-│   ├── logger.py
-│   ├── report.py
-│   ├── utils.py
-│   └── validator.py
-│
-├── tests/
-│   ├── test_batch_report.py
-│   ├── test_cleaner.py
-│   ├── test_detector.py
-│   ├── test_exporter.py
-│   ├── test_loader.py
-│   ├── test_pipeline.py
-│   ├── test_report.py
-│   ├── test_utils.py
-│   └── test_validator.py
-│
+├── app.py                 # Application entry point
+├── src/                   # Pipeline components
+├── tests/                 # Automated pytest suite
 ├── data/
-│   ├── incoming/
-│   └── output/
-│
-└── reports/
+│   └── incoming/          # Sample input CSV files
+├── requirements.txt
+└── README.md
 ```
 
-## Installation
+Generated cleaned data, reports, and logs are intentionally excluded from version control.
 
-Clone the repository and move into the project directory:
+## Requirements and installation
 
-```bash
-git clone <your-repository-url>
-cd LabFlow-Automator
-```
-
-Create a virtual environment:
-
-```bash
-python -m venv .venv
-```
-
-Activate it on Windows:
+LabFlow Automator requires Python and the packages listed in `requirements.txt`.
 
 ```powershell
+git clone <your-repository-url>
+cd LabFlow-Automator
+python -m venv .venv
 .venv\Scripts\Activate.ps1
-```
-
-Install the required dependencies:
-
-```bash
 pip install -r requirements.txt
 ```
 
-## Basic Usage
+## Quick start
 
 Process all CSV files in the default input directory:
 
@@ -98,291 +53,115 @@ Process all CSV files in the default input directory:
 python app.py
 ```
 
-The default input directory is:
+By default, LabFlow reads files from `data/incoming/`, writes cleaned CSV files to `data/output/`, and saves reports in `reports/`.
 
-```text
-data/incoming/
-```
-
-Cleaned files are exported to:
-
-```text
-data/output/
-```
-
-Reports are saved to:
-
-```text
-reports/
-```
-
-## Process a Specific CSV File
+To process one file:
 
 ```powershell
 python app.py data/incoming/plants.csv
 ```
 
-## Process a Directory
+To process a different directory:
 
 ```powershell
-python app.py data/incoming/
+python app.py path\to\csv-folder
 ```
 
-## Dry Run
+## Command-line options
 
-Preview processing without creating cleaned CSV files:
+| Option | Purpose |
+| --- | --- |
+| `path` | Optional CSV file or directory to process. Defaults to `data/incoming`. |
+| `--output DIRECTORY` | Directory for cleaned CSV files. Defaults to `data/output`. |
+| `--report-dir DIRECTORY` | Directory for timestamped reports. Defaults to `reports`. |
+| `--dry-run` | Runs validation and cleaning without exporting cleaned CSV files. Reports are still generated. |
+| `--overwrite` | Allows an existing cleaned output file to be replaced. |
+| `--verbose` | Displays dataset details before and after cleaning. |
+| `--quiet` | Suppresses detailed console output. |
+| `--no-duplicates` | Disables duplicate-row removal. |
+| `--no-whitespace` | Disables whitespace trimming. |
+| `--no-text-cleaning` | Disables text, email, and URL normalization. |
+| `--no-date-conversion` | Disables detected date conversion. |
+| `--no-number-conversion` | Disables detected numeric conversion. |
+
+Options can be combined. For example:
 
 ```powershell
-python app.py --dry-run
+python app.py data/incoming --output cleaned_data --report-dir processing_reports --overwrite
 ```
 
-## Overwrite Existing Files
-
-By default, existing output files are protected.
-
-To allow overwriting:
+Preview a run without creating cleaned CSV files:
 
 ```powershell
-python app.py --overwrite
+python app.py data/incoming --dry-run
 ```
 
-## Cleaning Options
+## Cleaning behavior
 
-### Disable duplicate removal
+With the default settings, the cleaning pipeline removes duplicate rows, trims whitespace from text columns, and normalizes ordinary text to title case. Email values are trimmed and converted to lowercase; URLs are trimmed.
 
-```powershell
-python app.py --no-duplicates
-```
+The type detector examines non-empty values to identify numeric, date/time, email, URL, and text columns. It preserves values with leading zeroes, such as IDs like `001`, as text rather than converting them to numbers.
 
-### Disable whitespace trimming
+For example, this input:
 
-```powershell
-python app.py --no-whitespace
-```
-
-### Disable text cleaning
-
-```powershell
-python app.py --no-text-cleaning
-```
-
-### Disable date conversion
-
-```powershell
-python app.py --no-date-conversion
-```
-
-### Disable numeric conversion
-
-```powershell
-python app.py --no-number-conversion
-```
-
-These options can also be combined:
-
-```powershell
-python app.py --no-duplicates --no-whitespace --no-text-cleaning
-```
-
-## Output Directory
-
-A custom output directory can be specified:
-
-```powershell
-python app.py --output cleaned_data
-```
-
-## Report Directory
-
-A custom report directory can be specified:
-
-```powershell
-python app.py --report-dir processing_reports
-```
-
-## Verbose Mode
-
-Verbose mode displays additional information about the dataset during processing:
-
-```powershell
-python app.py --verbose
-```
-
-## Quiet Mode
-
-Quiet mode suppresses detailed terminal output while still processing the files:
-
-```powershell
-python app.py --quiet
-```
-
-## Data Validation
-
-LabFlow Automator validates datasets before cleaning.
-
-Examples of validation failures include:
-
-* Empty CSV files
-* Columns containing excessive missing values
-* Invalid data conditions
-
-A failed file does not stop the entire batch. The application records the failure and continues processing the remaining files.
-
-## Data-Type Detection
-
-The application automatically attempts to identify common column types, including:
-
-* Numeric
-* Text
-* Email
-* URL
-* Date/time
-* Empty columns
-
-Detection uses configurable thresholds defined in `src/config.py`.
-
-## Data Cleaning
-
-Depending on the configuration, LabFlow Automator can:
-
-1. Remove duplicate records
-2. Trim unnecessary whitespace
-3. Clean text values
-4. Convert date-like values
-5. Convert numeric values
-
-Cleaning statistics are tracked during processing and included in the generated reports.
-
-## Reporting
-
-The application generates two levels of reports.
-
-### Individual File Reports
-
-Each successfully processed file receives a report containing information such as:
-
-* Rows loaded
-* Rows exported
-* Duplicates removed
-* Whitespace changes
-* Text columns cleaned
-* Date conversions
-* Numeric conversions
-* Missing values
-* Data-quality issues
-* Processing configuration
-
-### Batch Report
-
-When processing multiple files, LabFlow generates a batch report containing:
-
-* Number of files processed
-* Successful files
-* Failed files
-* Total rows loaded
-* Total rows exported
-* Total quality issues
-* Per-file processing results
-
-## Testing
-
-The project uses `pytest`.
-
-Run the complete test suite with:
-
-```powershell
-pytest
-```
-
-The test suite covers:
-
-* Batch reporting
-* Cleaning
-* Data-type detection
-* Exporting
-* Loading
-* End-to-end pipeline processing
-* Individual reports
-* Utility functions
-* Validation
-
-## Example
-
-Suppose the input contains:
-
-```text
+```csv
 name,height
  Rose ,10
 Fern,20
-Oak,30
+Rose,10
 ```
 
-After cleaning, the resulting data can become:
+is cleaned to:
 
-```text
+```csv
 name,height
 Rose,10
 Fern,20
-Oak,30
 ```
 
-The application also records what transformations occurred in the processing report.
+## Output and reports
 
-## Error Handling
-
-LabFlow Automator processes files independently.
-
-If one file fails validation or processing, the application records the error and continues with the remaining files.
-
-For example:
+For an input named `plants.csv`, LabFlow writes the cleaned data as:
 
 ```text
-Files Processed : 6
-Files Succeeded : 4
-Files Failed    : 2
+data/output/cleaned_plants.csv
 ```
 
-This makes the application suitable for batch-processing workflows where one problematic dataset should not prevent other datasets from being processed.
+Every processed file receives a timestamped report containing row counts, transformations, missing-value counts, data-quality issues, and the active processing configuration. Each run also produces a batch report summarizing successful and failed files, total rows, and quality issues.
+
+If an output file already exists, LabFlow stops processing that file unless `--overwrite` is supplied. A failure is included in the batch report and does not prevent other files from being processed.
 
 ## Configuration
 
-Default application settings are stored in:
+Default thresholds and cleaning settings are defined in [`src/config.py`](src/config.py), including:
 
-```text
-src/config.py
-```
+- Numeric detection threshold: 60%
+- Text/email/URL detection threshold: 80%
+- Date detection threshold: 80%
+- Maximum allowed missing values in a column: 50%
 
-Examples include:
+The command-line flags above let you disable individual cleaning steps for a run.
 
-```python
-NUMERIC_THRESHOLD = 0.60
-TEXT_THRESHOLD = 0.80
-DATE_THRESHOLD = 0.80
-MAX_MISSING_PERCENTAGE = 0.50
-```
+## Testing
 
-Cleaning behavior can also be modified through the command-line interface.
-
-## Technologies
-
-* Python
-* pandas
-* pytest
-* argparse
-* pathlib
-
-## Current Test Status
-
-The project currently has a comprehensive automated test suite covering the core processing pipeline and supporting components.
-
-Run:
+The project uses `pytest` for automated tests across the pipeline, including loading, validation, detection, cleaning, exporting, reporting, batch reporting, utilities, and end-to-end processing.
 
 ```powershell
 pytest
 ```
 
-to verify the current state of the project.
+## Technology
+
+- Python
+- pandas
+- pytest
+- argparse
+- pathlib
+
+## Future improvements
+
+Potential next steps include configurable settings files, structured report formats, continuous integration, and packaging for installation. These are not currently implemented.
 
 ## License
 
-Add your preferred license before publishing the project publicly.
+No license has been added yet.
