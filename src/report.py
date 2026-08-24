@@ -268,7 +268,7 @@ class ReportGenerator:
     def save_report(self, report_text, input_filename):
 
         timestamp = datetime.now().strftime(
-            "%Y-%m-%d_%H-%M-%S"
+            "%Y-%m-%d_%H-%M-%S_%f"
         )
 
         input_name = Path(input_filename).stem
@@ -277,10 +277,12 @@ class ReportGenerator:
             f"{input_name}_report_{timestamp}.txt"
         )
 
-        with open(report_file, "w") as file:
+        with open(report_file, "w", encoding="utf-8") as file:
 
             file.write(report_text)
 
         if not config.QUIET:
 
             print(f"\nReport saved to {report_file}")
+
+        return report_file

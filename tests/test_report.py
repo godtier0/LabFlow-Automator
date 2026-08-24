@@ -206,7 +206,7 @@ def test_save_report_creates_timestamped_file(tmp_path):
 
     report_text = "Test processing report"
 
-    generator.save_report(
+    saved_path = generator.save_report(
         report_text,
         "plants.csv"
     )
@@ -218,6 +218,26 @@ def test_save_report_creates_timestamped_file(tmp_path):
     saved_report = report_files[0].read_text()
 
     assert saved_report == report_text
+    assert saved_path == report_files[0]
+
+
+def test_save_report_uses_utf8_and_unique_filenames(tmp_path):
+
+    generator = ReportGenerator(tmp_path)
+
+    first_report = generator.save_report(
+        "Temperature: 24°C",
+        "plants.csv"
+    )
+
+    second_report = generator.save_report(
+        "Temperature: 25°C",
+        "plants.csv"
+    )
+
+    assert first_report != second_report
+    assert first_report.read_text(encoding="utf-8") == "Temperature: 24°C"
+    assert second_report.read_text(encoding="utf-8") == "Temperature: 25°C"
 
 
 def test_zero_rows_report(tmp_path):
