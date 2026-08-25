@@ -27,6 +27,7 @@ LabFlow-Automator/
 ├── tests/                 # Automated pytest suite
 ├── data/
 │   └── incoming/          # Sample input CSV files
+├── pyproject.toml         # Package metadata and labflow command
 ├── requirements.txt
 └── README.md
 ```
@@ -35,22 +36,24 @@ Generated cleaned data, reports, and logs are intentionally excluded from versio
 
 ## Requirements and installation
 
-LabFlow Automator requires Python and the packages listed in `requirements.txt`.
+LabFlow Automator requires Python 3.9 or newer. Install it in a virtual environment with the development and test dependencies:
 
 ```powershell
 git clone <your-repository-url>
 cd LabFlow-Automator
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+python -m pip install --editable ".[test]"
 ```
+
+The editable install makes the `labflow` command available while keeping it connected to the local source code. To install only the application and its runtime dependencies, use `python -m pip install .` instead.
 
 ## Quick start
 
 Process all CSV files in the default input directory:
 
 ```powershell
-python app.py
+labflow
 ```
 
 By default, LabFlow reads files from `data/incoming/`, writes cleaned CSV files to `data/output/`, and saves reports in `reports/`.
@@ -58,14 +61,22 @@ By default, LabFlow reads files from `data/incoming/`, writes cleaned CSV files 
 To process one file:
 
 ```powershell
-python app.py data/incoming/plants.csv
+labflow data/incoming/plants.csv
 ```
 
 To process a different directory:
 
 ```powershell
-python app.py path\to\csv-folder
+labflow path\to\csv-folder
 ```
+
+Show the installed version:
+
+```powershell
+labflow --version
+```
+
+Running `python app.py` remains supported and accepts the same arguments as the installed command.
 
 ## Command-line options
 
@@ -88,13 +99,13 @@ python app.py path\to\csv-folder
 Options can be combined. For example:
 
 ```powershell
-python app.py data/incoming --output cleaned_data --report-dir processing_reports --overwrite
+labflow data/incoming --output cleaned_data --report-dir processing_reports --overwrite
 ```
 
 Preview a run without creating cleaned CSV files:
 
 ```powershell
-python app.py data/incoming --dry-run
+labflow data/incoming --dry-run
 ```
 
 ## Cleaning behavior
@@ -148,7 +159,7 @@ The command-line flags above let you disable individual cleaning steps for a run
 The project uses `pytest` for automated tests across the pipeline, including loading, validation, detection, cleaning, exporting, reporting, batch reporting, utilities, and end-to-end processing.
 
 ```powershell
-pytest
+python -m pytest
 ```
 
 ## Technology
@@ -161,7 +172,7 @@ pytest
 
 ## Future improvements
 
-Potential next steps include configurable settings files, structured report formats, continuous integration, and packaging for installation. These are not currently implemented.
+Potential next steps include configurable settings files and additional export formats.
 
 ## License
 
