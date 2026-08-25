@@ -4,9 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "labflow-automator"
-version = "1.0.0"
+dynamic = ["version"]
 description = "A command-line tool for cleaning, validating, and reporting on CSV datasets."
 readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.9"
 dependencies = [
     "pandas",
@@ -22,6 +23,9 @@ labflow = "app:main"
 
 [tool.setuptools]
 py-modules = ["app"]
+
+[tool.setuptools.dynamic]
+version = { attr = "src.version.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["."]

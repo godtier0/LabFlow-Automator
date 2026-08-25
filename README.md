@@ -28,6 +28,7 @@ LabFlow-Automator/
 ├── data/
 │   └── incoming/          # Sample input CSV files
 ├── pyproject.toml         # Package metadata and labflow command
+├── LICENSE                # MIT open-source license
 ├── requirements.txt
 └── README.md
 ```
@@ -176,4 +177,8 @@ Potential next steps include configurable settings files and additional export f
 
 ## License
 
-No license has been added yet.
+LabFlow Automator is open-source software licensed under the [MIT License](LICENSE).
+
+## Release status
+
+Version 1.0.0 is the first stable release candidate. Its version is defined once in `src/version.py` and shared by the installed package metadata and the `labflow --version` command.

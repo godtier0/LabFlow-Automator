@@ -1,6 +1,8 @@
 from pathlib import Path
 import tomllib
 
+from src.version import __version__
+
 
 PROJECT_ROOT = Path(__file__).parents[1]
 
@@ -9,8 +11,13 @@ def test_package_exposes_existing_application_as_labflow_command():
     """The installed command should use the same entry point as app.py."""
 
     with (PROJECT_ROOT / "pyproject.toml").open("rb") as config_file:
-        project = tomllib.load(config_file)["project"]
+        config = tomllib.load(config_file)
+        project = config["project"]
 
     assert project["scripts"]["labflow"] == "app:main"
-    assert project["version"] == "1.0.0"
+    assert project["dynamic"] == ["version"]
+    assert config["tool"]["setuptools"]["dynamic"]["version"] == {
+        "attr": "src.version.__version__"
+    }
+    assert __version__ == "1.0.0"
     assert project["dependencies"] == ["pandas"]

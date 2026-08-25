@@ -1,5 +1,7 @@
 import argparse
 
+from src.version import __version__
+
 
 class CLIArguments:
     """Handles command-line arguments for LabFlow Automator."""
@@ -93,7 +95,7 @@ class CLIArguments:
         parser.add_argument(
             "--version",
             action="version",
-            version="LabFlow Automator 1.0.0"
+            version=f"LabFlow Automator {__version__}"
         )
 
         return parser.parse_args()

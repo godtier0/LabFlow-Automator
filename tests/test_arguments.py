@@ -1,6 +1,7 @@
 import pytest
 
 from src.arguments import CLIArguments
+from src.version import __version__
 
 
 def test_version(capsys, monkeypatch):
@@ -16,7 +17,7 @@ def test_version(capsys, monkeypatch):
 
     captured = capsys.readouterr()
 
-    assert captured.out.strip() == "LabFlow Automator 1.0.0"
+    assert captured.out.strip() == f"LabFlow Automator {__version__}"
 
 
 def test_fail_fast_option(monkeypatch):
