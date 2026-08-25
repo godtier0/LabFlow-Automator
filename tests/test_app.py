@@ -106,6 +106,8 @@ def test_main_creates_text_and_json_reports(tmp_path, monkeypatch):
     assert main() == 0
     assert len(list(report_dir.glob("plants_report_*.txt"))) == 1
     assert len(list(report_dir.glob("plants_report_*.json"))) == 1
+    assert len(list(report_dir.glob("batch_report_*.txt"))) == 1
+    assert len(list(report_dir.glob("batch_report_*.json"))) == 1
 
 
 def test_main_fail_fast_stops_after_first_failure(

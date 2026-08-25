@@ -532,6 +532,23 @@ def main():
         batch_report_text
     )
 
+    batch_report_data = batch_report.generate_json(
+        files_processed=files_processed,
+        files_succeeded=files_succeeded,
+        files_failed=files_failed,
+        rows_loaded=total_rows_loaded,
+        rows_exported=total_rows_exported,
+        quality_issues=total_quality_issues,
+        file_results=file_results,
+        dry_run=args.dry_run,
+        overwrite=args.overwrite,
+        fail_fast=args.fail_fast
+    )
+
+    batch_report.save_json_report(
+        batch_report_data
+    )
+
     logger.info(
         f"Run summary | "
         f"Files processed: {files_processed} | "

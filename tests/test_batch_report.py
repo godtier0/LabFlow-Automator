@@ -1,3 +1,5 @@
+import json
+
 from src.batch_report import BatchReportGenerator
 
 
@@ -183,3 +185,58 @@ def test_save_report_creates_file(tmp_path):
     saved_report = report_files[0].read_text()
 
     assert saved_report == report_text
+
+
+def test_generate_json_batch_report(tmp_path):
+
+    generator = BatchReportGenerator(tmp_path)
+    file_results = [
+        {
+            "file": "plants.csv",
+            "status": "SUCCESS",
+            "rows_loaded": 7,
+            "rows_exported": 0,
+            "issues": 1,
+            "output": "data/output/cleaned_plants.csv",
+        }
+    ]
+
+    report = generator.generate_json(
+        files_processed=1,
+        files_succeeded=1,
+        files_failed=0,
+        rows_loaded=7,
+        rows_exported=0,
+        quality_issues=1,
+        file_results=file_results,
+        dry_run=True,
+        overwrite=True,
+        fail_fast=True,
+    )
+
+    assert report["files"] == {
+        "processed": 1,
+        "succeeded": 1,
+        "failed": 0,
+    }
+    assert report["rows"] == {"loaded": 7, "exported": 0}
+    assert report["quality_issues"] == 1
+    assert report["configuration"] == {
+        "dry_run": True,
+        "overwrite": True,
+        "fail_fast": True,
+    }
+    assert report["file_results"] == file_results
+    assert report["status"] == "completed_with_quality_issues"
+
+
+def test_save_json_batch_report_creates_file(tmp_path):
+
+    generator = BatchReportGenerator(tmp_path)
+    report_data = {"files": {"processed": 2}}
+
+    report_file = generator.save_json_report(report_data)
+
+    assert report_file.name.startswith("batch_report_")
+    assert report_file.suffix == ".json"
+    assert json.loads(report_file.read_text(encoding="utf-8")) == report_data

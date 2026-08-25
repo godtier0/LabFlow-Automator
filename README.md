@@ -14,7 +14,7 @@ It is designed for repeatable data-quality workflows where a bad input file shou
 - Detects likely numeric and ISO-style date columns, then converts them when enabled
 - Records missing values and numeric conversion problems as data-quality issues
 - Exports cleaned files with a `cleaned_` filename prefix
-- Generates timestamped per-file reports and a batch processing report
+- Generates timestamped TXT and JSON reports for each file and the batch
 - Continues processing other files when one file fails
 - Logs run activity to `logs/Labflow.log`
 
@@ -128,7 +128,7 @@ For an input named `plants.csv`, LabFlow writes the cleaned data as:
 data/output/cleaned_plants.csv
 ```
 
-Every processed file receives a timestamped report containing row counts, transformations, missing-value counts, data-quality issues, and the active processing configuration. Each run also produces a batch report summarizing successful and failed files, total rows, and quality issues.
+Every processed file receives timestamped TXT and JSON reports containing row counts, transformations, missing-value counts, data-quality issues, and the active processing configuration. Each run also produces TXT and JSON batch reports summarizing successful and failed files, total rows, quality issues, per-file results, and run options such as dry-run, overwrite, and fail-fast.
 
 If an output file already exists, LabFlow stops processing that file unless `--overwrite` is supplied. A failure is included in the batch report and does not prevent other files from being processed.
 

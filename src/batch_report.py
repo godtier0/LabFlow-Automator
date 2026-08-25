@@ -1,3 +1,5 @@
+import json
+
 from datetime import datetime
 from pathlib import Path
 from src.config import config
@@ -176,6 +178,47 @@ class BatchReportGenerator:
 
         return "\n".join(report_lines)
 
+    def generate_json(
+        self,
+        files_processed,
+        files_succeeded,
+        files_failed,
+        rows_loaded,
+        rows_exported,
+        quality_issues,
+        file_results,
+        dry_run=False,
+        overwrite=False,
+        fail_fast=False
+    ):
+
+        if files_failed > 0:
+            status = "completed_with_failures"
+        elif quality_issues > 0:
+            status = "completed_with_quality_issues"
+        else:
+            status = "completed_successfully"
+
+        return {
+            "files": {
+                "processed": files_processed,
+                "succeeded": files_succeeded,
+                "failed": files_failed
+            },
+            "rows": {
+                "loaded": rows_loaded,
+                "exported": rows_exported
+            },
+            "quality_issues": quality_issues,
+            "configuration": {
+                "dry_run": dry_run,
+                "overwrite": overwrite,
+                "fail_fast": fail_fast
+            },
+            "file_results": file_results,
+            "status": status
+        }
+
     def save_report(
         self,
         report_text
@@ -201,3 +244,35 @@ class BatchReportGenerator:
             f"\nBatch report saved to "
             f"{report_file}"
         )
+
+        return report_file
+
+    def save_json_report(self, report_data):
+
+        timestamp = datetime.now().strftime(
+            "%Y-%m-%d_%H-%M-%S_%f"
+        )
+
+        report_file = self.reports_folder / (
+            f"batch_report_{timestamp}.json"
+        )
+
+        with open(
+            report_file,
+            "w",
+            encoding="utf-8"
+        ) as file:
+            json.dump(
+                report_data,
+                file,
+                indent=4,
+                default=str
+            )
+
+        if not config.QUIET:
+            print(
+                f"\nJSON batch report saved to "
+                f"{report_file}"
+            )
+
+        return report_file
