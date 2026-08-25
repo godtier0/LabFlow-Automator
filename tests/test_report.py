@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 from src.report import ReportGenerator
@@ -257,3 +258,69 @@ def test_zero_rows_report(tmp_path):
 
     assert "No data was processed." in report
     assert "Data Quality Score       : 0.0%" in report
+
+
+def test_generate_json_report(tmp_path):
+
+    generator = ReportGenerator(tmp_path)
+
+    report = generator.generate_json(
+        rows_before=10,
+        rows_after=9,
+        missing_values=1,
+        filename="cleaned_plants.csv",
+        input_filename="plants.csv",
+        statistics=get_statistics(),
+        issues=[],
+        config=config,
+        dry_run=False,
+        overwrite=True
+    )
+
+    assert report["input_file"] == "plants.csv"
+    assert report["output_file"] == "cleaned_plants.csv"
+
+    assert report["rows"]["loaded"] == 10
+    assert report["rows"]["exported"] == 9
+    assert report["rows"]["with_issues"] == 0
+    assert report["rows"]["clean"] == 10
+
+    assert report["missing_values"] == 1
+
+    assert report["quality"]["issues"] == 0
+    assert report["quality"]["score"] == 100.0
+
+    assert report["statistics"]["duplicates_removed"] == 1
+
+    assert report["configuration"]["dry_run"] is False
+    assert report["configuration"]["overwrite"] is True
+
+
+def test_save_json_report_creates_file(tmp_path):
+
+    generator = ReportGenerator(tmp_path)
+
+    report_data = {
+        "input_file": "plants.csv",
+        "rows": {
+            "loaded": 3
+        }
+    }
+
+    saved_path = generator.save_json_report(
+        report_data,
+        "plants.csv"
+    )
+
+    assert saved_path.exists()
+    assert saved_path.suffix == ".json"
+
+    with open(
+        saved_path,
+        "r",
+        encoding="utf-8"
+    ) as file:
+
+        saved_data = json.load(file)
+
+    assert saved_data == report_data

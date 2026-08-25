@@ -1,3 +1,5 @@
+import json
+
 from datetime import datetime
 from pathlib import Path
 from src.config import config
@@ -265,6 +267,71 @@ class ReportGenerator:
         return report_text
 
 
+    def generate_json(
+        self,
+        rows_before,
+        rows_after,
+        missing_values,
+        filename,
+        input_filename,
+        statistics,
+        issues,
+        config,
+        dry_run=False,
+        overwrite=False
+    ):
+
+        affected_rows = {
+            issue["row"]
+            for issue in issues
+        }
+
+        rows_with_issues = len(affected_rows)
+
+        clean_rows = rows_before - rows_with_issues
+
+        if rows_before > 0:
+            quality_score = (
+                clean_rows / rows_before
+            ) * 100
+        else:
+            quality_score = 0
+
+        return {
+            "input_file": str(input_filename),
+            "output_file": str(filename),
+
+            "rows": {
+                "loaded": rows_before,
+                "exported": rows_after,
+                "with_issues": rows_with_issues,
+                "clean": clean_rows
+            },
+
+            "missing_values": missing_values,
+
+            "quality": {
+                "issues": len(issues),
+                "score": round(quality_score, 1)
+            },
+
+            "statistics": statistics,
+
+            "configuration": {
+                "remove_duplicates": config.REMOVE_DUPLICATES,
+                "trim_whitespace": config.TRIM_WHITESPACE,
+                "clean_text": config.CLEAN_TEXT,
+                "convert_dates": config.CONVERT_DATES,
+                "convert_numbers": config.CONVERT_NUMBERS,
+                "dry_run": dry_run,
+                "overwrite": overwrite
+            },
+
+            "issues": issues
+        }
+
+
+
     def save_report(self, report_text, input_filename):
 
         timestamp = datetime.now().strftime(
@@ -284,5 +351,43 @@ class ReportGenerator:
         if not config.QUIET:
 
             print(f"\nReport saved to {report_file}")
+
+        return report_file
+
+
+
+    def save_json_report(
+        self,
+        report_data,
+        input_filename
+    ):
+
+        timestamp = datetime.now().strftime(
+            "%Y-%m-%d_%H-%M-%S_%f"
+        )
+
+        input_name = Path(input_filename).stem
+
+        report_file = self.reports_folder / (
+            f"{input_name}_report_{timestamp}.json"
+        )
+
+        with open(
+            report_file,
+            "w",
+            encoding="utf-8"
+        ) as file:
+
+            json.dump(
+                report_data,
+                file,
+                indent=4,
+                default=str
+            )
+
+        if not config.QUIET:
+            print(
+                f"\nJSON report saved to {report_file}"
+            )
 
         return report_file

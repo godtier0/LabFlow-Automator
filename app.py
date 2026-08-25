@@ -321,6 +321,26 @@ def main():
                 input_file
             )
 
+            report_data = report.generate_json(
+                rows_before=len(original_dataset),
+                rows_after=(
+                    0 if args.dry_run else len(dataset)
+                ),
+                missing_values=original_dataset.isnull().sum().sum(),
+                filename=output_file,
+                input_filename=input_file,
+                statistics=cleaner.get_statistics(),
+                issues=cleaner.get_issues(),
+                config=config,
+                dry_run=args.dry_run,
+                overwrite=args.overwrite
+            )
+
+            report.save_json_report(
+                report_data,
+                input_file
+            )
+
         except Exception as error:
 
             logger.error(

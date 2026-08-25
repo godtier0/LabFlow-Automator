@@ -82,6 +82,32 @@ def test_main_returns_zero_after_successful_processing(
     assert main() == 0
 
 
+def test_main_creates_text_and_json_reports(tmp_path, monkeypatch):
+    """A successful run should create both report formats."""
+
+    input_file = tmp_path / "plants.csv"
+    input_file.write_text("name,height\nRose,10\n")
+    report_dir = tmp_path / "reports"
+
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "labflow",
+            str(input_file),
+            "--output",
+            str(tmp_path / "output"),
+            "--report-dir",
+            str(report_dir),
+            "--dry-run",
+            "--quiet",
+        ],
+    )
+
+    assert main() == 0
+    assert len(list(report_dir.glob("plants_report_*.txt"))) == 1
+    assert len(list(report_dir.glob("plants_report_*.json"))) == 1
+
+
 def test_main_fail_fast_stops_after_first_failure(
     tmp_path, monkeypatch
 ):
