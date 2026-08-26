@@ -8,7 +8,7 @@ from src.logger import LabLogger
 from src.utils import get_input_files, get_output_file
 from src.validator import DataValidator
 from src.arguments import CLIArguments
-from src.config import config
+from src.config import apply_config, config, reset_config
 from pathlib import Path
 import sys
 
@@ -19,6 +19,9 @@ def main():
     arguments = CLIArguments()
 
     args = arguments.parse()
+
+    reset_config()
+    apply_config(args.config_values)
 
     if args.verbose and not args.quiet:
         print("Verbose mode: Enabled")
@@ -40,15 +43,20 @@ def main():
 
     validator = DataValidator()
 
-    config.REMOVE_DUPLICATES = not args.no_duplicates
+    if args.no_duplicates:
+        config.REMOVE_DUPLICATES = False
 
-    config.TRIM_WHITESPACE = not args.no_whitespace
+    if args.no_whitespace:
+        config.TRIM_WHITESPACE = False
 
-    config.CLEAN_TEXT = not args.no_text_cleaning
+    if args.no_text_cleaning:
+        config.CLEAN_TEXT = False
 
-    config.CONVERT_DATES = not args.no_date_conversion
+    if args.no_date_conversion:
+        config.CONVERT_DATES = False
 
-    config.CONVERT_NUMBERS = not args.no_number_conversion
+    if args.no_number_conversion:
+        config.CONVERT_NUMBERS = False
 
     config.QUIET = args.quiet
 

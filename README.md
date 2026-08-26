@@ -156,6 +156,38 @@ Default thresholds and cleaning settings are defined in [`src/config.py`](src/co
 
 The command-line flags above let you disable individual cleaning steps for a run.
 
+### TOML configuration
+
+Pass an optional TOML file to either command form:
+
+```bash
+labflow data/incoming --config labflow.toml
+python app.py data/incoming --config labflow.toml
+```
+
+```toml
+[cleaning]
+remove_duplicates = true
+trim_whitespace = true
+clean_text = true
+convert_dates = true
+convert_numbers = true
+
+[detection]
+numeric_threshold = 0.60
+text_threshold = 0.80
+date_threshold = 0.80
+
+[validation]
+max_missing_percentage = 0.50
+```
+
+All keys are optional. Built-in defaults apply first, TOML values override them,
+and explicit `--no-*` command-line switches take final precedence. Section and
+key names are strict; booleans must be TOML booleans, and thresholds must be
+numbers from `0` through `1` inclusive. Invalid or missing configuration files
+exit with status 2 before any CSV files are processed.
+
 ## Testing
 
 The project uses `pytest` for automated tests across the pipeline, including loading, validation, detection, cleaning, exporting, reporting, batch reporting, utilities, and end-to-end processing.

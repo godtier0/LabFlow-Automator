@@ -38,6 +38,44 @@ def test_main_applies_cleaning_options(tmp_path, monkeypatch):
     assert config.QUIET is True
 
 
+def test_main_applies_toml_then_cli_no_flags(tmp_path, monkeypatch):
+    input_dir = tmp_path / "input"
+    input_dir.mkdir()
+    config_file = tmp_path / "labflow.toml"
+    config_file.write_text(
+        """
+[cleaning]
+remove_duplicates = true
+trim_whitespace = false
+
+[detection]
+numeric_threshold = 0.75
+
+[validation]
+max_missing_percentage = 0.25
+"""
+    )
+    monkeypatch.setattr(
+        "sys.argv",
+        [
+            "labflow",
+            str(input_dir),
+            "--config",
+            str(config_file),
+            "--no-duplicates",
+            "--quiet",
+        ],
+    )
+
+    main()
+
+    assert config.REMOVE_DUPLICATES is False
+    assert config.TRIM_WHITESPACE is False
+    assert config.CLEAN_TEXT is True
+    assert config.NUMERIC_THRESHOLD == 0.75
+    assert config.MAX_MISSING_PERCENTAGE == 0.25
+
+
 def test_main_quiet_mode_suppresses_missing_input_message(
     tmp_path, monkeypatch, capsys
 ):

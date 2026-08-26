@@ -20,4 +20,7 @@ def test_package_exposes_existing_application_as_labflow_command():
         "attr": "src.version.__version__"
     }
     assert __version__ == "1.1.0"
-    assert project["dependencies"] == ["pandas"]
+    assert project["dependencies"] == [
+        "pandas",
+        "tomli>=1.1.0; python_version < '3.11'",
+    ]

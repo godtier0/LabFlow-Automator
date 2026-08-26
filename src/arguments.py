@@ -1,5 +1,6 @@
 import argparse
 
+from src.config import ConfigurationError, load_config
 from src.version import __version__
 
 
@@ -87,6 +88,12 @@ class CLIArguments:
         )
 
         parser.add_argument(
+            "--config",
+            metavar="PATH",
+            help="Load cleaning and threshold settings from a TOML file"
+        )
+
+        parser.add_argument(
             "--fail-fast",
             action="store_true",
             help="Stop processing after the first file failure"
@@ -98,4 +105,11 @@ class CLIArguments:
             version=f"LabFlow Automator {__version__}"
         )
 
-        return parser.parse_args()
+        args = parser.parse_args()
+        args.config_values = {}
+        if args.config:
+            try:
+                args.config_values = load_config(args.config)
+            except ConfigurationError as error:
+                parser.error(str(error))
+        return args
