@@ -82,3 +82,24 @@ def test_malformed_csv_raises_error(monkeypatch, tmp_path):
         match="Could not parse CSV file:"
     ):
         loader.load_csv(file_path)
+
+def test_valid_xlsx_loads(tmp_path):
+    file_path = tmp_path / "plants.xlsx"
+    pd.DataFrame({"name": ["Rose", "Fern"], "height": [10, 20]}).to_excel(
+        file_path, index=False, engine="openpyxl"
+    )
+
+    result = DataLoader().load(file_path)
+
+    assert result.to_dict("records") == [
+        {"name": "Rose", "height": 10},
+        {"name": "Fern", "height": 20},
+    ]
+
+
+def test_unsupported_file_type_raises_error(tmp_path):
+    file_path = tmp_path / "plants.txt"
+    file_path.write_text("name\nRose\n")
+
+    with pytest.raises(ValueError, match="Unsupported file type: plants.txt"):
+        DataLoader().load(file_path)

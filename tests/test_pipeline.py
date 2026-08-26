@@ -581,3 +581,46 @@ def test_main_handles_missing_input_path(
         f"Input path does not exist: {missing_file}"
         in captured.out
     )
+
+
+def test_main_processes_single_xlsx_to_cleaned_csv(tmp_path, monkeypatch):
+    input_file = tmp_path / "plants.xlsx"
+    pd.DataFrame({"name": [" rose ", "fern"], "height": [10, 20]}).to_excel(
+        input_file, index=False, engine="openpyxl"
+    )
+    output_dir = tmp_path / "output"
+    report_dir = tmp_path / "reports"
+    monkeypatch.setattr(
+        "sys.argv",
+        ["labflow", str(input_file), "--output", str(output_dir),
+         "--report-dir", str(report_dir), "--quiet"]
+    )
+
+    assert main() == 0
+
+    output_file = output_dir / "cleaned_plants.csv"
+    assert output_file.exists()
+    assert pd.read_csv(output_file)["name"].tolist() == ["Rose", "Fern"]
+    assert len(list(report_dir.glob("plants_report_*.txt"))) == 1
+    assert len(list(report_dir.glob("plants_report_*.json"))) == 1
+
+
+def test_main_processes_mixed_csv_and_xlsx_directory(tmp_path, monkeypatch):
+    input_dir = tmp_path / "input"
+    input_dir.mkdir()
+    (input_dir / "animals.csv").write_text("name,age\ncat,5\n")
+    pd.DataFrame({"name": ["rose"], "height": [10]}).to_excel(
+        input_dir / "plants.xlsx", index=False, engine="openpyxl"
+    )
+    (input_dir / "notes.txt").write_text("ignored")
+    output_dir = tmp_path / "output"
+    monkeypatch.setattr(
+        "sys.argv",
+        ["labflow", str(input_dir), "--output", str(output_dir),
+         "--report-dir", str(tmp_path / "reports"), "--quiet"]
+    )
+
+    assert main() == 0
+    assert sorted(path.name for path in output_dir.iterdir()) == [
+        "cleaned_animals.csv", "cleaned_plants.csv"
+    ]

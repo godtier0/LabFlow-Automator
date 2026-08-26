@@ -1,12 +1,12 @@
 # LabFlow Automator
 
-LabFlow Automator is a command-line Python tool for cleaning, validating, and reporting on CSV datasets. It processes either one CSV file or every CSV file in a directory, writes cleaned copies, and records per-file and batch-level processing results.
+LabFlow Automator is a command-line Python tool for cleaning, validating, and reporting on CSV and Excel datasets. It processes either one supported file or every CSV and XLSX file in a directory, writes cleaned copies, and records per-file and batch-level processing results.
 
 It is designed for repeatable data-quality workflows where a bad input file should be reported without stopping the rest of a batch.
 
 ## What it does
 
-- Loads a CSV file or a directory of CSV files
+- Loads a CSV or XLSX file, or a directory containing both formats
 - Validates datasets before cleaning, including empty datasets, duplicate or blank column names, and columns with more than 50% missing values
 - Removes duplicate rows
 - Trims whitespace from text values
@@ -26,7 +26,7 @@ LabFlow-Automator/
 ├── src/                   # Pipeline components
 ├── tests/                 # Automated pytest suite
 ├── data/
-│   └── incoming/          # Sample input CSV files
+│   └── incoming/          # Sample input CSV/XLSX files
 ├── pyproject.toml         # Package metadata and labflow command
 ├── LICENSE                # PolyForm Noncommercial 1.0.0 terms
 ├── LICENSING.md           # Commercial licensing and license history
@@ -52,7 +52,7 @@ The editable install makes the `labflow` command available while keeping it conn
 
 ## Quick start
 
-Process all CSV files in the default input directory:
+Process all CSV and XLSX files in the default input directory:
 
 ```powershell
 labflow
@@ -69,7 +69,7 @@ labflow data/incoming/plants.csv
 To process a different directory:
 
 ```powershell
-labflow path\to\csv-folder
+labflow path\to\data-folder
 ```
 
 Show the installed version:
@@ -84,7 +84,7 @@ Running `python app.py` remains supported and accepts the same arguments as the 
 
 | Option | Purpose |
 | --- | --- |
-| `path` | Optional CSV file or directory to process. Defaults to `data/incoming`. |
+| `path` | Optional CSV/XLSX file or directory to process. Defaults to `data/incoming`. |
 | `--output DIRECTORY` | Directory for cleaned CSV files. Defaults to `data/output`. |
 | `--report-dir DIRECTORY` | Directory for timestamped reports. Defaults to `reports`. |
 | `--dry-run` | Runs validation and cleaning without exporting cleaned CSV files. Reports are still generated. |
@@ -135,7 +135,7 @@ Fern,20
 
 ## Output and reports
 
-For an input named `plants.csv`, LabFlow writes the cleaned data as:
+Cleaned output is always CSV to preserve the existing export and downstream workflow. Both `plants.csv` and `plants.xlsx` produce:
 
 ```text
 data/output/cleaned_plants.csv

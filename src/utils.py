@@ -20,20 +20,25 @@ def get_output_file(input_file: Path, output_path: str = "data/output") -> Path:
         exist_ok=True
     )
 
-    return output_folder / f"cleaned_{input_file.name}"
+    return output_folder / f"cleaned_{input_file.stem}.csv"
 
 
 def get_input_files(path: str ="data/incoming") -> list[Path]:
-    """Return CSV files from a file path or directory."""
+    """Return supported CSV and XLSX files from a path or directory."""
 
     path = Path(path)
 
-    if path.is_file():
+    if path.is_file() and path.suffix.lower() in {".csv", ".xlsx"}:
 
         return [path]
 
     if path.is_dir():
 
-        return sorted(path.glob("*.csv"))
+        return sorted(
+            file_path
+            for file_path in path.iterdir()
+            if file_path.is_file()
+            and file_path.suffix.lower() in {".csv", ".xlsx"}
+        )
 
     return []

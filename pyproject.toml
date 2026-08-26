@@ -5,12 +5,13 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "labflow-automator"
 dynamic = ["version"]
-description = "A command-line tool for cleaning, validating, and reporting on CSV datasets."
+description = "A command-line tool for cleaning, validating, and reporting on CSV and Excel datasets."
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"
 dependencies = [
     "pandas",
+    "openpyxl",
     "tomli>=1.1.0; python_version < '3.11'",
 ]
 

@@ -99,3 +99,24 @@ def test_get_input_files_nonexistent_path(tmp_path):
     )
 
     assert result == []
+
+def test_get_input_files_directory_discovers_csv_and_xlsx(tmp_path):
+    csv_file = tmp_path / "animals.csv"
+    xlsx_file = tmp_path / "plants.xlsx"
+    csv_file.write_text("name\nLion\n")
+    xlsx_file.write_bytes(b"workbook placeholder")
+
+    assert get_input_files(str(tmp_path)) == sorted([csv_file, xlsx_file])
+
+
+def test_get_output_file_converts_xlsx_name_to_cleaned_csv(tmp_path):
+    result = get_output_file(tmp_path / "plants.xlsx", str(tmp_path / "output"))
+
+    assert result == tmp_path / "output" / "cleaned_plants.csv"
+
+
+def test_get_input_files_rejects_unsupported_single_file(tmp_path):
+    text_file = tmp_path / "notes.txt"
+    text_file.write_text("notes")
+
+    assert get_input_files(str(text_file)) == []

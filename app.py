@@ -128,7 +128,7 @@ def main():
 
         elif input_path.is_dir():
 
-            message = f"No CSV files found in: {args.path}"
+            message = f"No CSV or XLSX files found in: {args.path}"
 
         else:
 
@@ -192,7 +192,7 @@ def main():
                 print(f"Processing: {input_file.name}")
                 print("=" * 60)
 
-            original_dataset = loader.load_csv(input_file)
+            original_dataset = loader.load(input_file)
 
             total_rows_loaded += len(original_dataset)
 
