@@ -28,7 +28,8 @@ LabFlow-Automator/
 ├── data/
 │   └── incoming/          # Sample input CSV files
 ├── pyproject.toml         # Package metadata and labflow command
-├── LICENSE                # MIT open-source license
+├── LICENSE                # PolyForm Noncommercial 1.0.0 terms
+├── LICENSING.md           # Commercial licensing and license history
 ├── requirements.txt
 └── README.md
 ```
@@ -177,8 +178,19 @@ Potential next steps include configurable settings files and additional export f
 
 ## License
 
-LabFlow Automator is open-source software licensed under the [MIT License](LICENSE).
+LabFlow Automator is **source-available**, not open-source software. The current
+code is offered under the [PolyForm Noncommercial License 1.0.0](LICENSE), which
+permits the noncommercial purposes described in that license.
+
+Commercial or other profit-making use is not granted by the PolyForm
+Noncommercial license and requires a separate commercial agreement from the
+project owner. See [LICENSING.md](LICENSING.md) for contact instructions and the
+license history, including the earlier MIT-licensed `v1.0.0` tagged snapshot.
 
 ## Release status
 
-Version 1.0.0 is the first stable release candidate. Its version is defined once in `src/version.py` and shared by the installed package metadata and the `labflow --version` command.
+The existing `v1.0.0` Git tag identifies an earlier MIT-licensed snapshot. It
+has not been moved or rewritten. A later version should be used for the first
+source-available release under the current license. The package version is
+defined once in `src/version.py` and shared by the installed package metadata
+and the `labflow --version` command.

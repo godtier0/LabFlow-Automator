@@ -19,5 +19,5 @@ def test_package_exposes_existing_application_as_labflow_command():
     assert config["tool"]["setuptools"]["dynamic"]["version"] == {
         "attr": "src.version.__version__"
     }
-    assert __version__ == "1.0.0"
+    assert __version__ == "1.1.0"
     assert project["dependencies"] == ["pandas"]
