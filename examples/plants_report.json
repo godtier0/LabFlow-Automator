@@ -1,0 +1,30 @@
+{
+  "input_file": "data/incoming/plants.csv",
+  "output_file": "data/output/cleaned_plants.csv",
+  "rows": {
+    "loaded": 7,
+    "exported": 7,
+    "with_issues": 1,
+    "clean": 6
+  },
+  "missing_values": "0",
+  "quality": {
+    "issues": 1,
+    "score": 85.7
+  },
+  "statistics": {
+    "duplicates_removed": 0,
+    "text_columns_cleaned": 4,
+    "numeric_columns_converted": 1,
+    "date_columns_converted": 1,
+    "whitespace_trimmed": "0"
+  },
+  "issues": [
+    {
+      "column": "height",
+      "row": 2,
+      "value": "Twenty",
+      "issue": "Could not convert value to numeric"
+    }
+  ]
+}

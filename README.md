@@ -1,8 +1,36 @@
 # LabFlow Automator
 
+[![Tests](https://github.com/godtier0/LabFlow-Automator/actions/workflows/tests.yml/badge.svg)](https://github.com/godtier0/LabFlow-Automator/actions/workflows/tests.yml)
+[![Latest release](https://img.shields.io/github/v/release/godtier0/LabFlow-Automator?label=release)](https://github.com/godtier0/LabFlow-Automator/releases/latest)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776AB?logo=python&logoColor=white)](https://github.com/godtier0/LabFlow-Automator/blob/main/pyproject.toml)
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](https://github.com/godtier0/LabFlow-Automator/blob/main/LICENSE)
+
 LabFlow Automator is a command-line Python tool for cleaning, validating, and reporting on CSV and Excel datasets. It processes either one supported file or every CSV and XLSX file in a directory, writes cleaned copies, and records per-file and batch-level processing results.
 
 It is designed for repeatable data-quality workflows where a bad input file should be reported without stopping the rest of a batch.
+
+## See it in action
+
+```console
+$ labflow data/incoming/plants.csv --overwrite
+...
+============================================================
+RUN SUMMARY
+============================================================
+Files Processed : 1
+Files Succeeded : 1
+Files Failed    : 0
+
+Rows Loaded     : 7
+Rows Exported   : 7
+Quality Issues  : 1
+============================================================
+```
+
+The sample normalizes species names and detects the invalid numeric value
+`twenty` as a data-quality issue without losing the rest of the dataset. See
+the curated [cleaned CSV](examples/cleaned_plants.csv) and
+[abbreviated JSON report](examples/plants_report.json).
 
 ## What it does
 
@@ -39,13 +67,29 @@ Generated cleaned data, reports, and logs are intentionally excluded from versio
 
 ## Requirements and installation
 
-LabFlow Automator requires Python 3.9 or newer. Install it in a virtual environment with the development and test dependencies:
+LabFlow Automator requires Python 3.9 or newer. Create a virtual environment:
 
-```powershell
-git clone <your-repository-url>
+```console
+git clone https://github.com/godtier0/LabFlow-Automator.git
 cd LabFlow-Automator
 python -m venv .venv
+```
+
+Activate it on Windows PowerShell:
+
+```powershell
 .venv\Scripts\Activate.ps1
+```
+
+Or activate it on Linux/macOS:
+
+```bash
+source .venv/bin/activate
+```
+
+Then install the project with its development and test dependencies:
+
+```console
 python -m pip install --editable ".[test]"
 ```
 
@@ -88,6 +132,7 @@ Running `python app.py` remains supported and accepts the same arguments as the 
 | `path` | Optional CSV/XLSX file or directory to process. Defaults to `data/incoming`. |
 | `--output DIRECTORY` | Directory for cleaned CSV files. Defaults to `data/output`. |
 | `--report-dir DIRECTORY` | Directory for timestamped reports. Defaults to `reports`. |
+| `--config FILE` | Optional TOML configuration file. Built-in defaults apply when omitted. |
 | `--dry-run` | Runs validation and cleaning without exporting cleaned CSV files. Reports are still generated. |
 | `--overwrite` | Allows an existing cleaned output file to be replaced. |
 | `--fail-fast` | Stops the run after the first file failure instead of continuing with the batch. |
@@ -205,10 +250,6 @@ python -m pytest
 - argparse
 - pathlib
 
-## Future improvements
-
-Potential next steps include additional input and export formats.
-
 ## License
 
 LabFlow Automator is **source-available**, not open-source software. The current
@@ -223,8 +264,9 @@ license history, including the earlier MIT-licensed `v1.0.0` tagged snapshot.
 ## Release status
 
 Version 1.2.0 adds optional, strictly validated TOML configuration and XLSX
-input through `openpyxl`; cleaned output remains CSV. See [CHANGELOG.md](CHANGELOG.md)
-for the complete release summary.
+input through `openpyxl`; cleaned output remains CSV. Read the
+[v1.2.0 release](https://github.com/godtier0/LabFlow-Automator/releases/tag/v1.2.0)
+or see [CHANGELOG.md](CHANGELOG.md) for the complete release summary.
 
 The existing `v1.0.0` Git tag remains the historical MIT-licensed snapshot.
 Versions from `v1.1.0` onward are source-available under PolyForm Noncommercial
