@@ -61,9 +61,11 @@ class DataCleaner:
 
     def trim_whitespace(self, dataframe: pd.DataFrame) -> pd.DataFrame:
 
-        object_columns = dataframe.select_dtypes(
-            include=["object", "str"]
-        ).columns
+        object_columns = [
+            column for column in dataframe.columns
+            if pd.api.types.is_object_dtype(dataframe[column].dtype)
+            or pd.api.types.is_string_dtype(dataframe[column].dtype)
+        ]
 
         for column in object_columns:
 
@@ -91,9 +93,11 @@ class DataCleaner:
 
     def clean_text_columns(self, dataframe: pd.DataFrame) -> pd.DataFrame:
 
-        object_columns = dataframe.select_dtypes(
-            include=["object", "str"]
-        ).columns
+        object_columns = [
+            column for column in dataframe.columns
+            if pd.api.types.is_object_dtype(dataframe[column].dtype)
+            or pd.api.types.is_string_dtype(dataframe[column].dtype)
+        ]
 
         for column in object_columns:
 
