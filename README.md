@@ -56,6 +56,7 @@ LabFlow-Automator/
 ├── data/
 │   └── incoming/          # Sample input CSV/XLSX files
 ├── pyproject.toml         # Package metadata and labflow command
+├── CONTRIBUTING.md        # Development and contribution guide
 ├── LICENSE                # PolyForm Noncommercial 1.0.0 terms
 ├── LICENSING.md           # Commercial licensing and license history
 ├── CHANGELOG.md           # Version history and release notes
@@ -241,6 +242,9 @@ The project uses `pytest` for automated tests across the pipeline, including loa
 ```powershell
 python -m pytest
 ```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, coding
+expectations, and bug-report guidance.
 
 ## Technology
 
