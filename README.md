@@ -30,6 +30,7 @@ LabFlow-Automator/
 ├── pyproject.toml         # Package metadata and labflow command
 ├── LICENSE                # PolyForm Noncommercial 1.0.0 terms
 ├── LICENSING.md           # Commercial licensing and license history
+├── CHANGELOG.md           # Version history and release notes
 ├── requirements.txt
 └── README.md
 ```
@@ -206,7 +207,7 @@ python -m pytest
 
 ## Future improvements
 
-Potential next steps include configurable settings files and additional export formats.
+Potential next steps include additional input and export formats.
 
 ## License
 
@@ -221,8 +222,13 @@ license history, including the earlier MIT-licensed `v1.0.0` tagged snapshot.
 
 ## Release status
 
-The existing `v1.0.0` Git tag identifies an earlier MIT-licensed snapshot. It
-has not been moved or rewritten. A later version should be used for the first
-source-available release under the current license. The package version is
-defined once in `src/version.py` and shared by the installed package metadata
-and the `labflow --version` command.
+Version 1.2.0 adds optional, strictly validated TOML configuration and XLSX
+input through `openpyxl`; cleaned output remains CSV. See [CHANGELOG.md](CHANGELOG.md)
+for the complete release summary.
+
+The existing `v1.0.0` Git tag remains the historical MIT-licensed snapshot.
+Versions from `v1.1.0` onward are source-available under PolyForm Noncommercial
+1.0.0, with commercial use requiring a separate agreement as described in
+[LICENSING.md](LICENSING.md). The package version is defined once in
+`src/version.py` and shared by installed package metadata, `python app.py
+--version`, and `labflow --version`.
